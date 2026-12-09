@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172033">
+  <title>Rikee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --marino: #172033;      /* Azul marino FASDI */
+      --azul: #2864E8;        /* Azul principal FASDI */
+      --claro: #EBF2FD;       /* Fondo claro FASDI */
+      --claro2: #F6F8FB;      /* Fondo secundario FASDI */
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--marino);
+      color: var(--claro);
+      font-family: Raleway, sans-serif;
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ---------- Rikee ---------- */
+    #rikee {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18vmin;
+      cursor: pointer;
+    }
+    .ojo {
+      position: relative;
+      width: 16vmin;
+      height: 30vmin;
+      background: var(--claro);
+      border-radius: 45%;
+      transform: scaleY(1);
+      transition: transform .35s ease, background .3s ease, width .3s, height .3s, border-radius .3s;
+    }
+
+    /* Dormido: ojos cerrados (rayitas) */
+    .dormido .ojo { transform: scaleY(.08); }
+
+    /* Escuchando: ojos abiertos en azul */
+    .escuchando .ojo { background: var(--azul); transform: scaleY(1.05); }
+
+    /* Esperando: ojos abiertos que se van cerrando en 10 segundos */
+    .esperando.cerrando .ojo { transform: scaleY(.08); transition: transform 10s linear; }
+
+    /* Guardando: ojos más pequeños que miran a un lado y a otro */
+    .guardando .ojo {
+      transform: scaleY(.7);
+      animation: mirar 1.2s ease-in-out infinite;
+    }
+    @keyframes mirar {
+      0%, 100% { translate: -3vmin 0; }
+      50%      { translate: 3vmin 0; }
+    }
+
+    /* Feliz: ojos en arco (^ ^) */
+    .feliz .ojo {
+      background: transparent;
+      height: 12vmin;
+      border: 3vmin solid var(--claro);
+      border-bottom: none;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      transform: none;
+    }
+
+    /* Error: ojos pequeños */
+    .error .ojo { transform: scale(.55); }
+
+    /* ---------- zzz ---------- */
+    #zzz {
+      position: fixed;
+      top: 14vh;
+      right: 16vw;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .4s;
+    }
+    .dormido ~ #zzz { opacity: 1; }
+    #zzz span {
+      position: absolute;
+      font-weight: 600;
+      color: var(--claro);
+      opacity: 0;
+      animation: zeta 3s ease-in infinite;
+    }
+    #zzz span:nth-child(1) { font-size: 5vmin; animation-delay: 0s; }
+    #zzz span:nth-child(2) { font-size: 7vmin; animation-delay: 1s; }
+    #zzz span:nth-child(3) { font-size: 9vmin; animation-delay: 2s; }
+    @keyframes zeta {
+      0%   { opacity: 0; transform: translate(0, 0); }
+      20%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(6vmin, -14vmin); }
+    }
+
+    /* ---------- Aviso final ---------- */
+    #aviso {
+      position: fixed;
+      left: 50%;
+      bottom: 8vh;
+      transform: translateX(-50%);
+      max-width: 88vw;
+      padding: 2.5vmin 5vmin;
+      border-radius: 14px;
+      background: var(--azul);
+      color: #fff;
+      font-size: 4.2vmin;
+      text-align: center;
+      opacity: 0;
+      transition: opacity .3s;
+      pointer-events: none;
+    }
+    #aviso.visible { opacity: 1; }
+
+    /* ---------- Configuración (solo la primera vez) ---------- */
+    #config {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: var(--marino);
+      padding: 6vw;
+    }
+    #config.visible { display: flex; }
+    #config form {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      user-select: text;
+    }
+    #config h1 { margin: 0 0 6px; font-weight: 600; }
+    #config label { font-size: 15px; }
+    #config input {
+      width: 100%;
+      padding: 12px 14px;
+      font: inherit;
+      font-size: 16px;
+      color: var(--marino);
+      background: var(--claro2);
+      border: 2px solid var(--azul);
+      border-radius: 12px;
+    }
+    #config button {
+      padding: 14px;
+      font: inherit;
+      font-size: 17px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--azul);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    #config p { margin: 0; font-size: 14px; opacity: .8; }
+  </style>
+</head>
+<body>
+  <div id="rikee" class="dormido" role="button" aria-label="Rikee. Toca para hablar. Mantén pulsado 3 segundos para configurar.">
+    <div class="ojo"></div>
+    <div class="ojo"></div>
+  </div>
+  <div id="zzz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></div>
+  <div id="aviso" role="status" aria-live="polite"></div>
+
+  <div id="config" role="dialog" aria-labelledby="config-titulo">
+    <form id="config-form">
+      <h1 id="config-titulo">Configurar Rikee</h1>
+      <label for="cfg-url">Enlace de Apps Script (termina en /exec)</label>
+      <input id="cfg-url" type="url" required autocomplete="off" spellcheck="false">
+      <label for="cfg-clave">Clave secreta</label>
+      <input id="cfg-clave" type="password" required autocomplete="off">
+      <button type="submit">Guardar</button>
+      <p>Se guarda solo en este móvil. Para cambiarlo, mantén pulsado a Rikee 3 segundos.</p>
+    </form>
+  </div>
+
+  <script>
+    // ================== Configuración ==================
+    const CFG_KEY = 'rikee-config';
+    function leerCfg() {
+      try { return JSON.parse(localStorage.getItem(CFG_KEY)) || null; } catch (e) { return null; }
+    }
+    function guardarCfg(c) {
+      try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); return true; } catch (e) { return false; }
+    }
+    let cfg = leerCfg();
+
+    const rikee = document.getElementById('rikee');
+    const aviso = document.getElementById('aviso');
+    const config = document.getElementById('config');
+    const form = document.getElementById('config-form');
+    const inUrl = document.getElementById('cfg-url');
+    const inClave = document.getElementById('cfg-clave');
+
+    function abrirConfig() {
+      inUrl.value = cfg ? cfg.url : '';
+      inClave.value = '';
+      config.classList.add('visible');
+    }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nueva = { url: inUrl.value.trim(), clave: inClave.value };
+      cfg = nueva;
+      if (!guardarCfg(nueva)) mostrarAviso('No se pudo guardar en el móvil: tendrás que escribirlo otra vez al recargar');
+      config.classList.remove('visible');
+    });
+    if (!cfg) abrirConfig();
+
+    // ================== Estados ==================
+    let estado = 'dormido';
+    let temporizador = null;
+
+    function poner(nuevo) {
+      clearTimeout(temporizador);
+      estado = nuevo;
+      rikee.className = nuevo;
+    }
+    function dormir() { poner('dormido'); }
+
+    // Despierto 10 segundos con los ojos cerrándose poco a poco
+    function esperar() {
+      poner('esperando');
+      requestAnimationFrame(() => requestAnimationFrame(() => rikee.classList.add('cerrando')));
+      temporizador = setTimeout(dormir, 10000);
+    }
+
+    let avisoTimer = null;
+    function mostrarAviso(texto) {
+      aviso.textContent = texto;
+      aviso.classList.add('visible');
+      clearTimeout(avisoTimer);
+      avisoTimer = setTimeout(() => aviso.classList.remove('visible'), 3000);
+    }
+
+    function fallo(msg) {
+      poner('error');
+      mostrarAviso(msg);
+      temporizador = setTimeout(esperar, 3000);
+    }
+
+    // ================== Voz de Rikee ==================
+    function hablar(frase) {
+      return new Promise((resolve) => {
+        if (!('speechSynthesis' in window)) return resolve();
+        const u = new SpeechSynthesisUtterance(frase);
+        u.lang = 'es-ES';
+        const voz = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('es'));
+        if (voz) u.voice = voz;
+        let hecho = false;
+        const fin = () => { if (!hecho) { hecho = true; resolve(); } };
+        u.onend = fin;
+        u.onerror = fin;
+        setTimeout(fin, 4000); // por si el móvil no avisa al terminar
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
+      });
+    }
+
+    // ================== Pantalla siempre encendida ==================
+    let bloqueo = null;
+    async function mantenerPantalla() {
+      try {
+        if ('wakeLock' in navigator && !bloqueo) {
+          bloqueo = await navigator.wakeLock.request('screen');
+          bloqueo.addEventListener('release', () => { bloqueo = null; });
+        }
+      } catch (e) { /* si no se puede, seguimos igual */ }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') mantenerPantalla();
+    });
+
+    function pantallaCompleta() {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    // ================== Escuchar ==================
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function escuchar() {
+      if (!SR) return fallo('Este navegador no puede escuchar');
+      const rec = new SR();
+      rec.lang = 'es-ES';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      let oido = '';
+      let errorMic = '';
+
+      rec.onresult = (e) => { oido = e.results[0][0].transcript.trim(); };
+      rec.onerror  = (e) => { errorMic = e.error; };
+      rec.onend    = () => {
+        if (oido) return enviar(oido);
+        if (errorMic === 'no-speech' || !errorMic) { mostrarAviso('No te he oído'); return esperar(); }
+        fallo('Micrófono: ' + errorMic);
+      };
+
+      try { rec.start(); } catch (e) { fallo('No se pudo activar el micrófono'); }
+    }
+
+    // ================== Enviar a Apps Script ==================
+    function enviar(texto) {
+      if (!cfg) { abrirConfig(); return dormir(); }
+      poner('guardando');
+      fetch(cfg.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ clave: cfg.clave, texto: texto })
+      })
+        .then(r => r.json())
+        .then(d => {
+          if (!d.ok) throw new Error(d.error || 'Algo ha fallado');
+          poner('feliz');
+          mostrarAviso('Enviado: "' + d.texto + '"');
+          temporizador = setTimeout(esperar, 2500);
+        })
+        .catch(err => fallo('No se pudo enviar: ' + err.message));
+    }
+
+    // ================== Tocar a Rikee ==================
+    async function despertar() {
+      if (estado === 'escuchando' || estado === 'guardando') return;
+      if (!cfg) return abrirConfig();
+      pantallaCompleta();
+      mantenerPantalla();
+      poner('escuchando');
+      await hablar('Te escucho');
+      escuchar();
+    }
+
+    // Toque normal = hablar · Mantener 3 segundos = configuración
+    let pulsacion = null;
+    let largo = false;
+    rikee.addEventListener('pointerdown', () => {
+      largo = false;
+      pulsacion = setTimeout(() => { largo = true; abrirConfig(); }, 3000);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev =>
+      rikee.addEventListener(ev, () => clearTimeout(pulsacion))
+    );
+    rikee.addEventListener('click', () => { if (!largo) despertar(); });
+
+    // Algunas voces tardan en cargar
+    if ('speechSynthesis' in window) speechSynthesis.getVoices();
+  </script>
+</body>
+</html>
